@@ -1,0 +1,495 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>RP Musanze College - Employee Registration</title>
+    <link rel="stylesheet" href="/css/style.css">
+    <style>
+        .page-header h1 {
+            color: #0b4f8a;
+        }
+
+        .page-header h2 {
+            color: #b4dd10;
+        }
+    </style>
+</head>
+
+<body>
+
+<div class="container">
+
+    <header class="page-header">
+        <h1>RP MUSANZE COLLEGE</h1>
+        <h2>EMPLOYEE REGISTRATION</h2>
+    </header>
+
+    <!-- Employee Registration Form -->
+    <form id="employeeForm">
+
+        <div class="form-group">
+            <label for="employeeCode">Employee Code *</label>
+            <input type="text" id="employeeCode" name="employeeCode" required>
+        </div>
+
+        <div class="name-row">
+
+            <div class="form-group">
+                <label for="firstName">First Name *</label>
+                <input type="text" id="firstName" name="firstName"
+                       minlength="2" required>
+            </div>
+
+            <div class="form-group">
+                <label for="lastName">Last Name *</label>
+                <input type="text" id="lastName" name="lastName" required>
+            </div>
+
+        </div>
+
+        <div class="form-group">
+            <label>Gender *</label>
+
+            <div class="gender-options">
+                <label>
+                    <input type="radio" name="gender" value="Male" required>
+                    Male
+                </label>
+
+                <label>
+                    <input type="radio" name="gender" value="Female" required>
+                    Female
+                </label>
+            </div>
+        </div>
+
+        <div class="form-group">
+            <label for="dateOfBirth">Date of Birth *</label>
+            <input type="date" id="dateOfBirth" name="dateOfBirth" required>
+        </div>
+
+        <div class="form-group">
+            <label for="email">Email *</label>
+            <input type="email" id="email" name="email" required>
+        </div>
+
+        <div class="form-group">
+            <label for="phone">Phone Number *</label>
+            <input type="tel" id="phone" name="phone"
+                   pattern="[0-9]{10}"
+                   minlength="10"
+                   maxlength="10"
+                   inputmode="numeric"
+                   required
+                   title="Enter exactly 10 digits">
+        </div>
+
+        <div class="form-group">
+            <label for="department">Department *</label>
+            <select id="department" name="department" required>
+                <option value="">Select Department</option>
+                <option value="ICT">ICT</option>
+                <option value="IEE">IEE</option>
+                <option value="Hospitality">Hospitality</option>
+                <option value="Agriculture">Agriculture</option>
+            </select>
+        </div>
+
+        <div class="form-group">
+            <label for="position">Position *</label>
+            <input type="text" id="position" name="position" required>
+        </div>
+
+        <div class="form-group">
+            <label for="salary">Salary (RWF) *</label>
+            <input type="number" id="salary" name="salary"
+                   min="0.01" step="0.01" required>
+        </div>
+
+        <div class="form-group">
+            <label for="hiredDate">Hired Date *</label>
+            <input type="date" id="hiredDate" name="hiredDate" required>
+        </div>
+
+        <div class="form-group address-group">
+            <label for="address">Address *</label>
+            <textarea id="address" name="address" rows="2" required></textarea>
+        </div>
+
+        <div class="button-group">
+            <button type="submit" id="saveBtn">Save</button>
+            <button type="button" id="updateBtn" disabled>Update</button>
+            <button type="button" id="clearBtn">Clear</button>
+        </div>
+
+    </form>
+
+    <!-- Search -->
+    <div class="table-header">
+        <label for="searchInput">Search:</label>
+        <input type="search" id="searchInput" aria-label="Search employees">
+    </div>
+
+    <!-- Employee Records Table -->
+    <div class="table-container">
+
+        <table>
+            <thead>
+                <tr>
+                    <th>Employee Code</th>
+                    <th>Full Name</th>
+                    <th>Department</th>
+                    <th>Position</th>
+                    <th>Phone</th>
+                    <th>Salary (RWF)</th>
+                    <th>Action</th>
+                </tr>
+            </thead>
+
+            <tbody id="employeeTableBody">
+                <tr>
+                    <td colspan="7">Loading employees...</td>
+                </tr>
+            </tbody>
+        </table>
+
+    </div>
+
+</div>
+
+<script>
+
+// Elements
+const form = document.getElementById('employeeForm');
+const saveBtn = document.getElementById('saveBtn');
+const updateBtn = document.getElementById('updateBtn');
+const clearBtn = document.getElementById('clearBtn');
+const employeeTableBody = document.getElementById('employeeTableBody');
+const searchInput = document.getElementById('searchInput');
+
+let editingEmployeeCode = null;
+
+
+// Phone validation: numbers only, maximum 10 digits
+const phoneInput = document.getElementById('phone');
+
+phoneInput.addEventListener('input', function () {
+    this.value = this.value.replace(/[^0-9]/g, '').slice(0, 10);
+});
+
+
+// Date validation
+const today = new Date();
+
+const localToday =
+    `${today.getFullYear()}-${String(today.getMonth() + 1).padStart(2, '0')}-${String(today.getDate()).padStart(2, '0')}`;
+
+document.getElementById('dateOfBirth').max = localToday;
+document.getElementById('hiredDate').max = localToday;
+
+
+// Validate form
+function validateForm() {
+
+    if (!form.reportValidity()) return false;
+
+    if (!/^[0-9]{10}$/.test(phoneInput.value)) {
+        alert('Phone number must contain exactly 10 digits.');
+        phoneInput.focus();
+        return false;
+    }
+
+    const salary = Number(document.getElementById('salary').value);
+
+    if (!Number.isFinite(salary) || salary <= 0) {
+        alert('Salary must be greater than zero.');
+        return false;
+    }
+
+    const dob = document.getElementById('dateOfBirth').value;
+    const hiredDate = document.getElementById('hiredDate').value;
+
+    if (dob > localToday || hiredDate > localToday) {
+        alert('Dates cannot be in the future.');
+        return false;
+    }
+
+    if (hiredDate < dob) {
+        alert('Hired date cannot be earlier than date of birth.');
+        return false;
+    }
+
+    return true;
+}
+
+
+// Collect form data
+function getFormData() {
+
+    const data = {};
+
+    new FormData(form).forEach((value, key) => {
+        data[key] = value.trim();
+    });
+
+    return data;
+}
+
+
+// Save employee
+form.addEventListener('submit', async function (event) {
+
+    event.preventDefault();
+
+    if (!validateForm()) return;
+
+    try {
+
+        const response = await fetch('/employees', {
+            method: 'POST',
+            headers: {'Content-Type': 'application/json'},
+            body: JSON.stringify(getFormData())
+        });
+
+        const result = await response.json();
+
+        if (!response.ok) throw new Error(result.message);
+
+        alert(result.message);
+
+        clearForm();
+        await loadEmployees();
+
+    } catch (error) {
+        alert('Error: ' + error.message);
+    }
+
+});
+
+
+// Update employee
+updateBtn.addEventListener('click', async function () {
+
+    if (!validateForm()) return;
+
+    try {
+
+        const response = await fetch(
+            `/employees/${encodeURIComponent(editingEmployeeCode)}`,
+            {
+                method: 'PUT',
+                headers: {'Content-Type': 'application/json'},
+                body: JSON.stringify(getFormData())
+            }
+        );
+
+        const result = await response.json();
+
+        if (!response.ok) throw new Error(result.message);
+
+        alert(result.message);
+
+        clearForm();
+        await loadEmployees();
+
+    } catch (error) {
+        alert('Error: ' + error.message);
+    }
+
+});
+
+
+// Clear form
+function clearForm() {
+
+    form.reset();
+    editingEmployeeCode = null;
+
+    document.getElementById('employeeCode').readOnly = false;
+
+    saveBtn.disabled = false;
+    updateBtn.disabled = true;
+
+}
+
+clearBtn.addEventListener('click', clearForm);
+
+
+// Escape HTML
+function escapeHTML(value) {
+
+    return String(value ?? '').replace(/[&<>"']/g, character => ({
+        '&': '&amp;',
+        '<': '&lt;',
+        '>': '&gt;',
+        '"': '&quot;',
+        "'": '&#039;'
+    })[character]);
+
+}
+
+
+// Display employees
+function displayEmployees(employees) {
+
+    employeeTableBody.innerHTML = '';
+
+    if (!employees.length) {
+        employeeTableBody.innerHTML =
+            '<tr><td colspan="7">No employees found.</td></tr>';
+        return;
+    }
+
+    employees.forEach(employee => {
+
+        const row = document.createElement('tr');
+
+        row.innerHTML = `
+            <td>${escapeHTML(employee.employeeCode)}</td>
+            <td>${escapeHTML(employee.firstName)} ${escapeHTML(employee.lastName)}</td>
+            <td>${escapeHTML(employee.department)}</td>
+            <td>${escapeHTML(employee.position)}</td>
+            <td>${escapeHTML(employee.phone)}</td>
+            <td>${Number(employee.salary).toLocaleString('en-US')}</td>
+            <td>
+                <button type="button" class="edit-btn">Edit</button>
+                <button type="button" class="delete-btn">Delete</button>
+            </td>
+        `;
+
+        row.querySelector('.edit-btn').addEventListener('click', () => {
+            editEmployee(employee);
+        });
+
+        row.querySelector('.delete-btn').addEventListener('click', () => {
+            deleteEmployee(employee.employeeCode);
+        });
+
+        employeeTableBody.appendChild(row);
+
+    });
+
+}
+
+
+// Load employees
+async function loadEmployees() {
+
+    try {
+
+        const response = await fetch('/employees/search?q=');
+
+        if (!response.ok) throw new Error('Unable to load employees.');
+
+        const employees = await response.json();
+
+        displayEmployees(employees);
+
+    } catch (error) {
+
+        employeeTableBody.innerHTML =
+            `<tr><td colspan="7">${escapeHTML(error.message)}</td></tr>`;
+
+    }
+
+}
+
+
+// Edit employee
+function editEmployee(employee) {
+
+    editingEmployeeCode = employee.employeeCode;
+
+    Object.keys(employee).forEach(key => {
+
+        const field = form.elements[key];
+
+        if (field && field.type !== 'radio') {
+            field.value = employee[key] ?? '';
+        }
+
+    });
+
+    document.querySelectorAll('input[name="gender"]').forEach(radio => {
+        radio.checked = radio.value === employee.gender;
+    });
+
+    document.getElementById('employeeCode').readOnly = true;
+
+    saveBtn.disabled = true;
+    updateBtn.disabled = false;
+
+    window.scrollTo({top: 0, behavior: 'smooth'});
+
+}
+
+
+// Delete employee
+async function deleteEmployee(employeeCode) {
+
+    if (!confirm('Are you sure you want to delete this employee?')) return;
+
+    try {
+
+        const response = await fetch(
+            `/employees/${encodeURIComponent(employeeCode)}`,
+            {method: 'DELETE'}
+        );
+
+        const result = await response.json();
+
+        if (!response.ok) throw new Error(result.message);
+
+        alert(result.message);
+
+        if (editingEmployeeCode === employeeCode) {
+            clearForm();
+        }
+
+        await loadEmployees();
+
+    } catch (error) {
+        alert('Error: ' + error.message);
+    }
+
+}
+
+
+// Automatic search
+let searchTimer;
+
+searchInput.addEventListener('input', function () {
+
+    clearTimeout(searchTimer);
+
+    searchTimer = setTimeout(async () => {
+
+        try {
+
+            const response = await fetch(
+                `/employees/search?q=${encodeURIComponent(searchInput.value)}`
+            );
+
+            const employees = await response.json();
+
+            if (!response.ok) throw new Error(employees.message);
+
+            displayEmployees(employees);
+
+        } catch (error) {
+            alert('Search error: ' + error.message);
+        }
+
+    }, 300);
+
+});
+
+
+// Load records when page opens
+loadEmployees();
+
+</script>
+
+</body>
+</html>

@@ -1,0 +1,263 @@
+
+* {
+    margin: 0;
+    padding: 0;
+    box-sizing: border-box;
+}
+
+body {
+    font-family: Arial, sans-serif;
+    background: #f1f5f9;
+    color: #333;
+    padding: 20px;
+}
+
+.container {
+    max-width: 1000px;
+    margin: auto;
+    background: white;
+    padding: 22px;
+    border-radius: 8px;
+    box-shadow: 0 2px 12px rgba(0, 0, 0, 0.08);
+}
+
+header {
+    text-align: center;
+    margin-bottom: 22px;
+    border-bottom: 2px solid #1e3a8a;
+    padding-bottom: 15px;
+}
+
+header h2 {
+    color: #1e3a8a;
+    font-size: 23px;
+    margin-bottom: 6px;
+}
+
+header p {
+    color: #64748b;
+    font-size: 13px;
+    font-weight: bold;
+    letter-spacing: 1px;
+}
+
+.form-section h3,
+.records-section h3 {
+    color: #1e3a8a;
+    font-size: 15px;
+    margin-bottom: 15px;
+}
+
+.form-section {
+    max-width: 650px;
+}
+
+.name-row {
+    display: grid;
+    grid-template-columns: repeat(3, 1fr);
+    gap: 12px;
+}
+
+.form-group {
+    margin-bottom: 12px;
+}
+
+.form-group label {
+    display: block;
+    font-size: 13px;
+    font-weight: bold;
+    margin-bottom: 5px;
+}
+
+.form-group label span {
+    color: #dc2626;
+}
+
+input,
+select {
+    width: 100%;
+    padding: 9px 10px;
+    border: 1px solid #cbd5e1;
+    border-radius: 4px;
+    background: white;
+    font-size: 13px;
+}
+
+input:focus,
+select:focus {
+    outline: none;
+    border-color: #2563eb;
+    box-shadow: 0 0 3px rgba(37, 99, 235, 0.2);
+}
+
+input[readonly] {
+    background: #e2e8f0;
+    cursor: not-allowed;
+}
+
+.gender-options {
+    display: flex;
+    align-items: center;
+    gap: 25px;
+    min-height: 35px;
+}
+
+.gender-options label {
+    display: flex;
+    align-items: center;
+    gap: 6px;
+    font-weight: normal;
+    cursor: pointer;
+}
+
+.gender-options input {
+    width: auto;
+}
+
+.salary-box {
+    display: flex;
+    align-items: center;
+    gap: 10px;
+}
+
+.salary-box input {
+    flex: 1;
+}
+
+.salary-box span {
+    color: #1e3a8a;
+    font-weight: bold;
+    font-size: 13px;
+}
+
+.button-group {
+    display: flex;
+    gap: 10px;
+    margin-top: 18px;
+    margin-bottom: 20px;
+}
+
+button {
+    border: none;
+    padding: 9px 20px;
+    border-radius: 4px;
+    background: #1e3a8a;
+    color: white;
+    font-size: 13px;
+    cursor: pointer;
+    transition: 0.2s;
+}
+
+button:hover:not(:disabled) {
+    opacity: 0.85;
+}
+
+button:disabled {
+    opacity: 0.45;
+    cursor: not-allowed;
+}
+
+#updateBtn {
+    background: #0d9488;
+}
+
+.clear-btn {
+    background: #64748b;
+}
+
+.records-section {
+    border-top: 1px solid #e2e8f0;
+    padding-top: 20px;
+    margin-top: 10px;
+}
+
+.search-container {
+    margin-bottom: 14px;
+}
+
+.search-container input {
+    max-width: 500px;
+}
+
+.search-container small {
+    display: block;
+    color: #64748b;
+    font-size: 11px;
+    margin-top: 5px;
+}
+
+.table-container {
+    width: 100%;
+    overflow-x: auto;
+}
+
+table {
+    width: 100%;
+    border-collapse: collapse;
+    font-size: 12px;
+}
+
+thead {
+    background: #1e3a8a;
+    color: white;
+}
+
+th,
+td {
+    padding: 11px 9px;
+    border: 1px solid #e2e8f0;
+    text-align: left;
+}
+
+tbody tr:nth-child(even) {
+    background: #f8fafc;
+}
+
+tbody tr:hover {
+    background: #eff6ff;
+}
+
+.action-buttons {
+    white-space: nowrap;
+}
+
+.edit-btn {
+    background: #0d9488;
+    padding: 6px 10px;
+}
+
+.delete-btn {
+    background: #dc2626;
+    padding: 6px 10px;
+}
+
+.no-records {
+    text-align: center;
+    padding: 20px;
+    color: #64748b;
+}
+
+@media (max-width: 650px) {
+
+    body {
+        padding: 10px;
+    }
+
+    .container {
+        padding: 15px;
+        color: #0d9488;
+        color: #000;
+    }
+
+    .name-row {
+        grid-template-columns: 1fr;
+    }
+
+    .form-section {
+        max-width: 100%;
+    }
+
+    .button-group {
+        flex-wrap: wrap;
+    }
+}
