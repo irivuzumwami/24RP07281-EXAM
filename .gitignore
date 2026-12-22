@@ -2,6 +2,7 @@ node_modules/
 .env
 .env.*
 !.env.example
+employee_db.sql
 npm-debug.log*
 yarn-debug.log*
 pnpm-debug.log*

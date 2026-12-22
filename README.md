@@ -15,7 +15,7 @@ A small Express and EJS employee management app using Sequelize and MySQL.
    npm install
    ```
 
-2. Create the database in MySQL:
+2. Create the database and employee table by importing `database/schema.sql` in MySQL, or run:
 
    ```sql
    CREATE DATABASE employee_db;
